@@ -3,103 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>FlowCash — Track Your Money</title>
+  <title>FlowCash</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
   <div class="app">
 
-    <!-- Header -->
     <header class="header">
-      <div class="logo">FlowCash</div>
-      <div class="balance-pill">
-        <span class="balance-label">Balance</span>
-        <span class="balance-amount" id="balanceDisplay">₹0</span>
-      </div>
+      <div class="logo">Flow<span>Cash</span></div>
+      <div class="header-date" id="headerDate"></div>
     </header>
 
-    <!-- Summary Row -->
-    <div class="summary-row">
-      <div class="summary-card green">
-        <span class="s-label">Total In</span>
-        <span class="s-val" id="totalIn">₹0</span>
+    <!-- TAB: Balance -->
+    <div class="tab-panel active" id="panel-balance">
+      <div class="balance-hero">
+        <div class="balance-label-top">Total Balance</div>
+        <div class="balance-big" id="balanceDisplay">₹0</div>
+        <div class="balance-sub" id="balanceSub">You're all clear</div>
       </div>
-      <div class="summary-card red">
-        <span class="s-label">Total Out</span>
-        <span class="s-val" id="totalOut">₹0</span>
+      <div class="stat-grid">
+        <div class="stat-card card-green">
+          <div class="stat-icon">↑</div>
+          <div class="stat-info">
+            <span class="stat-label">Money In</span>
+            <span class="stat-val" id="totalIn">₹0</span>
+          </div>
+        </div>
+        <div class="stat-card card-red">
+          <div class="stat-icon">↓</div>
+          <div class="stat-info">
+            <span class="stat-label">Money Out</span>
+            <span class="stat-val" id="totalOut">₹0</span>
+          </div>
+        </div>
+        <div class="stat-card card-orange">
+          <div class="stat-icon">−</div>
+          <div class="stat-info">
+            <span class="stat-label">I Owe</span>
+            <span class="stat-val" id="iOweTotal">₹0</span>
+          </div>
+        </div>
+        <div class="stat-card card-blue">
+          <div class="stat-icon">+</div>
+          <div class="stat-info">
+            <span class="stat-label">Owed to Me</span>
+            <span class="stat-val" id="owedTotal">₹0</span>
+          </div>
+        </div>
       </div>
-      <div class="summary-card blue">
-        <span class="s-label">Transactions</span>
-        <span class="s-val" id="totalCount">0</span>
-      </div>
+      <div class="section-label">Recent Activity</div>
+      <div class="recent-list" id="recentList"><div class="empty-state">No activity yet</div></div>
     </div>
 
-    <!-- Tabs -->
-    <div class="tabs">
-      <button class="tab active" id="tab-add" onclick="switchTab('add')">Add</button>
-      <button class="tab" id="tab-history" onclick="switchTab('history')">History</button>
-      <button class="tab" id="tab-debts" onclick="switchTab('debts')">Debts</button>
-    </div>
-
-    <!-- Tab: Add -->
-    <div class="tab-content active" id="panel-add">
-      <div class="form-card">
-        <div class="input-group">
+    <!-- TAB: Add -->
+    <div class="tab-panel" id="panel-add">
+      <div class="panel-title">Add Transaction</div>
+      <div class="type-toggle">
+        <button class="type-btn in active" id="btn-in" onclick="setDirection('in')">+ Money In</button>
+        <button class="type-btn out" id="btn-out" onclick="setDirection('out')">− Money Out</button>
+      </div>
+      <div class="form-wrap">
+        <div class="field">
           <label>Amount (₹)</label>
           <input type="number" id="amount" placeholder="0" min="0" />
         </div>
-        <div class="input-group">
+        <div class="field">
           <label>Name / Person</label>
-          <input type="text" id="name" placeholder="Rahul, Zomato, etc." />
+          <input type="text" id="name" placeholder="Rahul, Zomato, Swiggy..." />
         </div>
-        <div class="input-group">
-          <label>Reason</label>
+        <div class="field">
+          <label>Purpose</label>
           <input type="text" id="reason" placeholder="Food, rent, borrowed..." />
         </div>
-        <div class="input-group">
-          <label>Type</label>
-          <select id="debtType">
-            <option value="none">— Normal Transaction —</option>
-            <option value="i_owe">I owe them</option>
-            <option value="they_owe">They owe me</option>
-          </select>
+        <div class="field">
+          <label>Debt Type</label>
+          <div class="debt-toggle">
+            <button class="debt-opt active" data-val="none" onclick="setDebt('none')">Normal</button>
+            <button class="debt-opt" data-val="i_owe" onclick="setDebt('i_owe')">I Owe</button>
+            <button class="debt-opt" data-val="they_owe" onclick="setDebt('they_owe')">They Owe Me</button>
+          </div>
         </div>
-        <div class="btn-row">
-          <button class="btn-add" onclick="addTransaction('in')">+ Money In</button>
-          <button class="btn-sub" onclick="addTransaction('out')">− Money Out</button>
-        </div>
+        <button class="submit-btn" id="submitBtn" onclick="addTransaction()">Add Transaction</button>
       </div>
     </div>
 
-    <!-- Tab: History -->
-    <div class="tab-content" id="panel-history">
-      <div class="history-controls">
-        <input type="text" id="searchInput" placeholder="Search transactions..." oninput="renderHistory()" />
-        <button class="clear-btn" onclick="clearAll()">Clear All</button>
+    <!-- TAB: History -->
+    <div class="tab-panel" id="panel-history">
+      <div class="panel-title">History</div>
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Search name, reason..." oninput="renderHistory()" />
+        <button class="ghost-btn" onclick="clearAll()">Clear All</button>
       </div>
-      <div class="history-list" id="historyList">
-        <div class="empty-state">No transactions yet. Add one!</div>
+      <div class="history-list" id="historyList"><div class="empty-state">No transactions yet</div></div>
+    </div>
+
+    <!-- TAB: Debts -->
+    <div class="tab-panel" id="panel-debts">
+      <div class="panel-title">Debt Tracker</div>
+      <div class="debt-block">
+        <div class="debt-block-header red-bg">
+          <span>💸 I Owe</span>
+          <span id="iOweTotalDebt">₹0</span>
+        </div>
+        <div id="iOweList" class="debt-entries"><div class="empty-state">Nothing here 🎉</div></div>
+      </div>
+      <div class="debt-block">
+        <div class="debt-block-header green-bg">
+          <span>🤝 They Owe Me</span>
+          <span id="theyOweTotalDebt">₹0</span>
+        </div>
+        <div id="theyOweList" class="debt-entries"><div class="empty-state">No one owes you</div></div>
       </div>
     </div>
 
-    <!-- Tab: Debts -->
-    <div class="tab-content" id="panel-debts">
-      <div class="debt-section">
-        <h3 class="debt-heading red-text">I Owe</h3>
-        <div id="iOweList" class="debt-list"><div class="empty-state">Nothing here 🎉</div></div>
-      </div>
-      <div class="debt-section">
-        <h3 class="debt-heading green-text">They Owe Me</h3>
-        <div id="theyOweList" class="debt-list"><div class="empty-state">No one owes you yet</div></div>
-      </div>
-    </div>
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('balance')" id="nav-balance">
+        <span class="nav-icon">⬡</span>
+        <span>Balance</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('add')" id="nav-add">
+        <span class="nav-icon">＋</span>
+        <span>Add</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('history')" id="nav-history">
+        <span class="nav-icon">☰</span>
+        <span>History</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('debts')" id="nav-debts">
+        <span class="nav-icon">⇄</span>
+        <span>Debts</span>
+      </button>
+    </nav>
 
   </div>
-
   <script src="script.js"></script>
 </body>
 </html>
